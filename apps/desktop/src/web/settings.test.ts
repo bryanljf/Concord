@@ -151,3 +151,186 @@ describe('sanitizeSettings / sanitizePatch', () => {
     expect(rejected).toEqual(['cameraDeviceId', 'pipLayout']);
   });
 });
+
+describe('voice settings', () => {
+  const base = defaultSettings(ORIGIN);
+  const run = (patch: Record<string, unknown>) => sanitizeSettings(patch, base);
+
+  it('has the voice defaults', () => {
+    expect(base).toMatchObject({
+      voiceInputDeviceId: null,
+      voiceInputVolume: 100,
+      voiceInputMode: 'voice_activity',
+      voiceSensitivityDb: null,
+      pushToTalkKey: null,
+      pushToTalkReleaseDelayMs: 200,
+      noiseSuppression: 'rnnoise',
+      echoCancellation: true,
+      autoGainControl: true,
+      voiceMuted: false,
+      voiceDeafened: false,
+      voiceVolumes: {},
+      voiceMutedUsers: [],
+      muteShortcut: '',
+      deafenShortcut: '',
+      voiceSounds: true,
+    });
+  });
+
+  it('accepts valid values and rounds numbers', () => {
+    const { settings, rejected } = run({
+      voiceInputDeviceId: 'mic-1',
+      voiceInputVolume: 150.4,
+      voiceInputMode: 'push_to_talk',
+      voiceSensitivityDb: -42.6,
+      pushToTalkReleaseDelayMs: 350.5,
+      noiseSuppression: 'gtcrn',
+      echoCancellation: false,
+      autoGainControl: false,
+      voiceMuted: true,
+      voiceDeafened: true,
+      muteShortcut: 'Ctrl+M',
+      deafenShortcut: 'x'.repeat(64),
+      voiceSounds: false,
+    });
+    expect(rejected).toEqual([]);
+    expect(settings).toMatchObject({
+      voiceInputDeviceId: 'mic-1',
+      voiceInputVolume: 150,
+      voiceInputMode: 'push_to_talk',
+      voiceSensitivityDb: -43,
+      pushToTalkReleaseDelayMs: 351,
+      noiseSuppression: 'gtcrn',
+      echoCancellation: false,
+      autoGainControl: false,
+      voiceMuted: true,
+      voiceDeafened: true,
+      muteShortcut: 'Ctrl+M',
+      deafenShortcut: 'x'.repeat(64),
+      voiceSounds: false,
+    });
+    expect(run({ voiceInputVolume: 0 }).settings.voiceInputVolume).toBe(0);
+    expect(run({ voiceInputVolume: 200 }).settings.voiceInputVolume).toBe(200);
+    expect(run({ voiceSensitivityDb: -100 }).settings.voiceSensitivityDb).toBe(-100);
+    expect(run({ voiceSensitivityDb: 0 }).settings.voiceSensitivityDb).toBe(0);
+    expect(run({ voiceSensitivityDb: null }).rejected).toEqual([]);
+    expect(run({ voiceInputDeviceId: null }).rejected).toEqual([]);
+  });
+
+  it('rejects out-of-range or mistyped values, keeping the base', () => {
+    for (const [key, values] of Object.entries({
+      voiceInputVolume: [250, -1, Number.NaN, Infinity, '100', null],
+      voiceSensitivityDb: [5, -101, Number.NaN, '-40'],
+      pushToTalkReleaseDelayMs: [-1, 2001, Number.NaN, '200', null],
+      voiceInputMode: ['toggle', 1, null],
+      noiseSuppression: ['on', 'speex', true, null],
+      voiceInputDeviceId: [5, {}],
+      echoCancellation: ['true', 1],
+      autoGainControl: [0, null],
+      voiceMuted: ['no'],
+      voiceDeafened: [1],
+      voiceSounds: ['yes'],
+      muteShortcut: ['x'.repeat(65), 3],
+      deafenShortcut: ['x'.repeat(65), null],
+    }) as [string, unknown[]][]) {
+      for (const value of values) {
+        const { settings, rejected } = run({ [key]: value });
+        expect(rejected, `${key}=${String(value)}`).toEqual([key]);
+        expect((settings as unknown as Record<string, unknown>)[key]).toEqual(
+          (base as unknown as Record<string, unknown>)[key],
+        );
+      }
+    }
+  });
+
+  it('accepts every noise suppression mode', () => {
+    for (const mode of ['off', 'standard', 'rnnoise', 'gtcrn']) {
+      expect(run({ noiseSuppression: mode }).settings.noiseSuppression).toBe(mode);
+    }
+  });
+
+  it('validates the push-to-talk key shape and strips extra fields', () => {
+    const ok = run({ pushToTalkKey: { vk: 0x56, code: 'KeyV', label: 'V', extra: 1 } });
+    expect(ok.rejected).toEqual([]);
+    expect(ok.settings.pushToTalkKey).toEqual({ vk: 0x56, code: 'KeyV', label: 'V' });
+    expect(run({ pushToTalkKey: null }).rejected).toEqual([]);
+    expect(run({ pushToTalkKey: { vk: 1, code: 'c', label: 'l' } }).rejected).toEqual([]);
+    expect(run({ pushToTalkKey: { vk: 254, code: 'c', label: 'l' } }).rejected).toEqual([]);
+    const bad: unknown[] = [
+      { vk: 0x56, code: 'KeyV' },
+      { vk: 0x56, label: 'V' },
+      { code: 'KeyV', label: 'V' },
+      { vk: 0, code: 'KeyV', label: 'V' },
+      { vk: 255, code: 'KeyV', label: 'V' },
+      { vk: 1.5, code: 'KeyV', label: 'V' },
+      { vk: '86', code: 'KeyV', label: 'V' },
+      { vk: 0x56, code: '', label: 'V' },
+      { vk: 0x56, code: 'KeyV', label: '' },
+      { vk: 0x56, code: 'c'.repeat(33), label: 'V' },
+      { vk: 0x56, code: 'KeyV', label: 'l'.repeat(33) },
+      'KeyV',
+      42,
+      [],
+    ];
+    for (const value of bad) {
+      const result = run({ pushToTalkKey: value });
+      expect(result.rejected, JSON.stringify(value)).toEqual(['pushToTalkKey']);
+      expect(result.settings.pushToTalkKey).toBeNull();
+    }
+    const max = { vk: 10, code: 'c'.repeat(32), label: 'l'.repeat(32) };
+    expect(run({ pushToTalkKey: max }).settings.pushToTalkKey).toEqual(max);
+  });
+
+  it('filters and rounds voiceVolumes', () => {
+    const { settings, rejected } = run({
+      voiceVolumes: {
+        ana: 150.4,
+        bia: 100,
+        caio: 0,
+        dani: 200,
+        eva: 201,
+        flavia: -1,
+        gui: '50',
+        hugo: Number.NaN,
+        [''.padEnd(65, 'k')]: 50,
+        '': 50,
+        iris: 99.6,
+        jose: 100.4,
+      },
+    });
+    expect(rejected).toEqual([]);
+    expect(settings.voiceVolumes).toEqual({ ana: 150, caio: 0, dani: 200 });
+  });
+
+  it('rejects a non-object voiceVolumes', () => {
+    for (const value of [null, [], 'x', 5]) {
+      const { settings, rejected } = run({ voiceVolumes: value });
+      expect(rejected).toEqual(['voiceVolumes']);
+      expect(settings.voiceVolumes).toEqual({});
+    }
+  });
+
+  it('keeps the last 200 voiceVolumes', () => {
+    const volumes: Record<string, number> = {};
+    for (let i = 0; i < 250; i++) volumes[`u${i}`] = 50;
+    const kept = run({ voiceVolumes: volumes }).settings.voiceVolumes;
+    const keys = Object.keys(kept);
+    expect(keys).toHaveLength(200);
+    expect(keys[0]).toBe('u50');
+    expect(keys[199]).toBe('u249');
+  });
+
+  it('dedupes voiceMutedUsers and keeps the last 200', () => {
+    expect(run({ voiceMutedUsers: ['ana', 3, 'ana', 'bia'] }).settings.voiceMutedUsers).toEqual([
+      'ana',
+      'bia',
+    ]);
+    const many = Array.from({ length: 250 }, (_, i) => `u${i}`);
+    const kept = run({ voiceMutedUsers: many }).settings.voiceMutedUsers;
+    expect(kept).toHaveLength(200);
+    expect(kept[0]).toBe('u50');
+    expect(kept[199]).toBe('u249');
+    const rejected = run({ voiceMutedUsers: 'ana' });
+    expect(rejected.rejected).toEqual(['voiceMutedUsers']);
+  });
+});

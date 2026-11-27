@@ -326,3 +326,4 @@ export function roomLabel(room: RoomId): string {
 }
 
 export * from './jam';
+export * from './voice';

@@ -244,7 +244,7 @@ describe('cookie-authenticated requests', () => {
       res.json<TokenResponse>().token,
     );
     expect(claims.sub).toBe('alice~web');
-    expect(claims.video?.canPublishSources).toEqual(['camera']);
+    expect(claims.video?.canPublishSources).toEqual(['camera', 'microphone']);
     await app.close();
   });
 

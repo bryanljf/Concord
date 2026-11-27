@@ -40,6 +40,7 @@ import { useRemoteStreams } from '../hooks/useRemoteStreams';
 import { useRoom } from '../hooks/useRoom';
 import { useRooms } from '../hooks/useRooms';
 import { useSettings } from '../hooks/useSettings';
+import { useVoice } from '../hooks/useVoice';
 import { useStreamAudio } from '../hooks/useStreamAudio';
 import { useStreamToggle } from '../hooks/useStreamToggle';
 import { useSubscriptions } from '../hooks/useSubscriptions';
@@ -219,6 +220,14 @@ export function Workspace({ user, onRekey, onSetNickname, onTitleChange }: Works
     syncLive,
     startAudio,
   } = useRoom();
+  const voice = useVoice({
+    room,
+    connectionState,
+    settings,
+    update,
+    selfIdentity: selfId,
+    userId: user.id,
+  });
   const streams = useRemoteStreams(room);
   const connected = connectionState === 'connected';
   const ping = useServerPing(currentRoom !== null);
@@ -1044,6 +1053,8 @@ export function Workspace({ user, onRekey, onSetNickname, onTitleChange }: Works
             musicListening={listening.listening.length}
             musicOpen={musicOpen}
             collapsed={sidebarCollapsed}
+            voice={voice}
+            selfId={selfId}
             onToggleMusic={toggleMusic}
             onJoin={(roomId) => void enterRoom(roomId)}
             onWatch={(roomId, participantId) => void enterRoom(roomId, participantId)}
@@ -1057,6 +1068,7 @@ export function Workspace({ user, onRekey, onSetNickname, onTitleChange }: Works
                 connectionState={connectionState}
                 failed={error !== null}
                 ping={ping}
+                voice={voice}
                 compact={sidebarCollapsed}
                 onLeave={() => void leaveRoom()}
               />
@@ -1064,6 +1076,7 @@ export function Workspace({ user, onRekey, onSetNickname, onTitleChange }: Works
             <UserPanel
               user={user}
               status={status}
+              voice={voice}
               compact={sidebarCollapsed}
               onOpenSettings={openSettings}
               onOpenProfile={openProfile}

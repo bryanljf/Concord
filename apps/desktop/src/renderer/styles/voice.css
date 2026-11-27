@@ -1,0 +1,127 @@
+/* Voice UI: per-user menu, speaking ring and the glyphs next to a participant's name. */
+
+.voice-menu {
+  min-width: 232px;
+}
+
+.voice-menu__volume {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 6px 8px 4px;
+}
+
+.voice-menu__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.voice-menu__value {
+  color: var(--text-normal);
+  font-variant-numeric: tabular-nums;
+}
+
+.voice-menu__slider {
+  width: 100%;
+  height: 6px;
+  margin: 6px 0;
+  border-radius: 3px;
+  background: linear-gradient(
+    to right,
+    var(--accent) var(--fill, 50%),
+    var(--bg-active) var(--fill, 50%)
+  );
+  appearance: none;
+  cursor: pointer;
+}
+
+.voice-menu__slider::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  border: none;
+  border-radius: 50%;
+  background: var(--text-strong);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4);
+  appearance: none;
+}
+
+.voice-menu__slider:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.voice-menu__check {
+  display: inline-grid;
+  place-items: center;
+  color: var(--text-muted);
+  opacity: 0.5;
+}
+
+.voice-menu__check[data-on='true'] {
+  color: var(--danger);
+  opacity: 1;
+}
+
+.context-menu__item:hover .voice-menu__check[data-on='true'],
+.context-menu__item:focus .voice-menu__check[data-on='true'] {
+  color: inherit;
+}
+
+@media (pointer: coarse) {
+  .voice-menu__slider {
+    height: 8px;
+  }
+
+  .voice-menu__slider::-webkit-slider-thumb {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+/* Speaking: a green ring around the avatar that fades in and out. */
+.participant__avatar {
+  display: inline-flex;
+  flex: none;
+  border-radius: 50%;
+  box-shadow: 0 0 0 0 transparent;
+  transition: box-shadow 150ms ease;
+}
+
+.participant__avatar--speaking {
+  box-shadow:
+    0 0 0 2px var(--bg-secondary),
+    0 0 0 4px var(--online);
+}
+
+/* Voice glyphs (mic off, deafened, muted for you): red like Discord's, after the name. */
+.participant__voice {
+  display: inline-flex;
+  flex: none;
+  color: var(--danger);
+}
+
+.participant__voice--local {
+  color: var(--text-muted);
+}
+
+/* Right-aligned so the tooltip never runs past the scrolling sidebar's edge. */
+.participant__voice[data-tooltip]::after {
+  right: 0;
+  left: auto;
+  transform: translate(0, 4px);
+}
+
+.participant__voice[data-tooltip]:hover::after {
+  transform: translate(0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .participant__avatar {
+    transition: none;
+  }
+}

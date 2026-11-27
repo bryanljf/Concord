@@ -1,8 +1,24 @@
 import { app, safeStorage } from 'electron';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { DEFAULT_STREAM_QUALITY, parseStreamQualityId, type UserInfo } from '@concord/shared';
-import type { Settings } from '../preload/api';
+import {
+  DEFAULT_STREAM_QUALITY,
+  PTT_RELEASE_DELAY_DEFAULT_MS,
+  PTT_RELEASE_DELAY_MAX_MS,
+  PTT_RELEASE_DELAY_MIN_MS,
+  VOICE_INPUT_VOLUME_DEFAULT,
+  VOICE_INPUT_VOLUME_MAX,
+  VOICE_INPUT_VOLUME_MIN,
+  VOICE_REMEMBERED_USERS_MAX,
+  VOICE_SENSITIVITY_MAX_DB,
+  VOICE_SENSITIVITY_MIN_DB,
+  VOICE_VOLUME_DEFAULT,
+  VOICE_VOLUME_MAX,
+  VOICE_VOLUME_MIN,
+  parseStreamQualityId,
+  type UserInfo,
+} from '@concord/shared';
+import type { NoiseSuppressionMode, PushToTalkKey, Settings } from '../preload/api';
 import { parseUserInfo } from './api-client';
 import { log } from './log';
 
@@ -36,6 +52,22 @@ export function defaultSettings(): Settings {
     musicSounds: true,
     sidebarCollapsed: false,
     videoEncoder: 'cpu',
+    voiceInputDeviceId: null,
+    voiceInputVolume: VOICE_INPUT_VOLUME_DEFAULT,
+    voiceInputMode: 'voice_activity',
+    voiceSensitivityDb: null,
+    pushToTalkKey: null,
+    pushToTalkReleaseDelayMs: PTT_RELEASE_DELAY_DEFAULT_MS,
+    noiseSuppression: 'rnnoise',
+    echoCancellation: true,
+    autoGainControl: true,
+    voiceMuted: false,
+    voiceDeafened: false,
+    voiceVolumes: {},
+    voiceMutedUsers: [],
+    muteShortcut: '',
+    deafenShortcut: '',
+    voiceSounds: true,
   };
 }
 
@@ -91,6 +123,52 @@ const screenPoint = (value: unknown): { x: number; y: number } | null | undefine
   return { x: Math.round(value.x), y: Math.round(value.y) };
 };
 
+/** A number in `[min, max]`, rounded to a whole number. */
+const roundedInRange =
+  (min: number, max: number) =>
+  (value: unknown): number | undefined =>
+    isFiniteNumber(value) && value >= min && value <= max ? Math.round(value) : undefined;
+
+const nullableRoundedInRange =
+  (min: number, max: number) =>
+  (value: unknown): number | null | undefined =>
+    value === null ? null : roundedInRange(min, max)(value);
+
+/** Null, or a push-to-talk key (only `vk`, `code` and `label` are kept). */
+const pushToTalkKey = (value: unknown): PushToTalkKey | null | undefined => {
+  if (value === null) return null;
+  if (!isRecord(value)) return undefined;
+  const { vk, code, label } = value;
+  if (typeof vk !== 'number' || !Number.isInteger(vk) || vk < 1 || vk > 254) return undefined;
+  if (typeof code !== 'string' || code.length < 1 || code.length > 32) return undefined;
+  if (typeof label !== 'string' || label.length < 1 || label.length > 32) return undefined;
+  return { vk, code, label };
+};
+
+/** Per-person volumes: valid entries only, 100 % (the default) dropped, the last 200 kept. */
+const voiceVolumes = (value: unknown): Record<string, number> | undefined => {
+  if (!isRecord(value)) return undefined;
+  const volume = roundedInRange(VOICE_VOLUME_MIN, VOICE_VOLUME_MAX);
+  const entries: [string, number][] = [];
+  for (const [key, raw] of Object.entries(value)) {
+    const rounded = volume(raw);
+    if (key.length < 1 || key.length > 64 || rounded === undefined) continue;
+    if (rounded !== VOICE_VOLUME_DEFAULT) entries.push([key, rounded]);
+  }
+  return Object.fromEntries(entries.slice(-VOICE_REMEMBERED_USERS_MAX));
+};
+
+const voiceMutedUsers = (value: unknown): string[] | undefined =>
+  stringList(value)?.slice(-VOICE_REMEMBERED_USERS_MAX);
+
+const noiseSuppression = (value: unknown): NoiseSuppressionMode | undefined =>
+  value === 'off' || value === 'standard' || value === 'rnnoise' || value === 'gtcrn'
+    ? value
+    : undefined;
+
+const shortcutString = (value: unknown): string | undefined =>
+  typeof value === 'string' && value.length <= 64 ? value : undefined;
+
 const validators: { [K in keyof Settings]: Validator<K> } = {
   serverUrl: (value) => (isHttpUrl(value) ? value : undefined),
   launchAtLogin: boolean,
@@ -119,6 +197,23 @@ const validators: { [K in keyof Settings]: Validator<K> } = {
   musicSounds: boolean,
   sidebarCollapsed: boolean,
   videoEncoder: (value) => (value === 'cpu' || value === 'gpu' ? value : undefined),
+  voiceInputDeviceId: nullableString,
+  voiceInputVolume: roundedInRange(VOICE_INPUT_VOLUME_MIN, VOICE_INPUT_VOLUME_MAX),
+  voiceInputMode: (value) =>
+    value === 'voice_activity' || value === 'push_to_talk' ? value : undefined,
+  voiceSensitivityDb: nullableRoundedInRange(VOICE_SENSITIVITY_MIN_DB, VOICE_SENSITIVITY_MAX_DB),
+  pushToTalkKey,
+  pushToTalkReleaseDelayMs: roundedInRange(PTT_RELEASE_DELAY_MIN_MS, PTT_RELEASE_DELAY_MAX_MS),
+  noiseSuppression,
+  echoCancellation: boolean,
+  autoGainControl: boolean,
+  voiceMuted: boolean,
+  voiceDeafened: boolean,
+  voiceVolumes,
+  voiceMutedUsers,
+  muteShortcut: shortcutString,
+  deafenShortcut: shortcutString,
+  voiceSounds: boolean,
 };
 
 const SETTINGS_KEYS = Object.keys(validators) as (keyof Settings)[];

@@ -19,7 +19,7 @@ import {
 import { ALICE, API_KEY, API_SECRET, testConfig } from './helpers';
 
 describe('createRoomToken', () => {
-  it('issues a 6 h token with screen-share and camera publish grants, never a microphone', async () => {
+  it('issues a 6 h token with screen-share, camera and voice publish grants', async () => {
     const before = Math.floor(Date.now() / 1000);
     const { token, expiresAt } = await createRoomToken(testConfig().livekit, ALICE, 'geral');
     const claims = await new TokenVerifier(API_KEY, API_SECRET).verify(token);
@@ -30,7 +30,7 @@ describe('createRoomToken', () => {
       room: 'geral',
       canSubscribe: true,
       canPublish: true,
-      canPublishSources: ['screen_share', 'screen_share_audio', 'camera'],
+      canPublishSources: ['screen_share', 'screen_share_audio', 'camera', 'microphone'],
       canPublishData: true,
       canUpdateOwnMetadata: true,
     });
@@ -84,7 +84,7 @@ describe('createRoomToken', () => {
       room: 'geral',
       canSubscribe: true,
       canPublish: true,
-      canPublishSources: ['camera'],
+      canPublishSources: ['camera', 'microphone'],
       canPublishData: true,
       canUpdateOwnMetadata: true,
     });

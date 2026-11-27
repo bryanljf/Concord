@@ -54,6 +54,14 @@ export function NotificationsSection({
         />
         <span>Som quando começar uma Jam na sua sala</span>
       </label>
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={settings.voiceSounds}
+          onChange={() => onUpdate({ voiceSounds: !settings.voiceSounds })}
+        />
+        <span>Sons de microfone e áudio (silenciar, ativar, entrar e sair da voz)</span>
+      </label>
       <p className="field__hint">
         Som quando alguém entra ao vivo ou começa uma Jam na sua sala: toca um aviso curto enquanto
         você está numa sala e outra pessoa começa a transmitir nela ou adiciona a primeira música da

@@ -15,7 +15,7 @@ function requestToken(app: FastifyInstance, payload: object, remoteAddress?: str
 }
 
 describe('POST /api/token', () => {
-  it('issues a LiveKit join token restricted to screen sharing and the camera', async () => {
+  it('issues a LiveKit join token restricted to screen sharing, the camera and voice', async () => {
     const { app, config } = testApp();
     const before = Math.floor(Date.now() / 1000);
     const res = await requestToken(app, { room: 'jogos' });
@@ -32,7 +32,7 @@ describe('POST /api/token', () => {
       room: 'jogos',
       canSubscribe: true,
       canPublish: true,
-      canPublishSources: ['screen_share', 'screen_share_audio', 'camera'],
+      canPublishSources: ['screen_share', 'screen_share_audio', 'camera', 'microphone'],
       canPublishData: true,
       canUpdateOwnMetadata: true,
     });
@@ -65,7 +65,7 @@ describe('POST /api/token', () => {
     await app.close();
   });
 
-  it('issues a visible, camera-only token under the web identity for purpose "web"', async () => {
+  it('issues a visible camera-and-voice token under the web identity for purpose "web"', async () => {
     const { app } = testApp();
     const res = await requestToken(app, { room: 'jogos', purpose: 'web' });
     expect(res.statusCode).toBe(200);
@@ -79,7 +79,7 @@ describe('POST /api/token', () => {
       room: 'jogos',
       canSubscribe: true,
       canPublish: true,
-      canPublishSources: ['camera'],
+      canPublishSources: ['camera', 'microphone'],
       canPublishData: true,
       canUpdateOwnMetadata: true,
     });
@@ -99,7 +99,7 @@ describe('POST /api/token', () => {
       room: 'geral',
       canSubscribe: true,
       canPublish: true,
-      canPublishSources: ['screen_share', 'screen_share_audio', 'camera'],
+      canPublishSources: ['screen_share', 'screen_share_audio', 'camera', 'microphone'],
       canPublishData: true,
       canUpdateOwnMetadata: true,
     });

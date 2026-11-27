@@ -66,6 +66,8 @@ export const IPC = {
   PAUSE_JAM: 'jam:pause',
   RESUME_JAM: 'jam:resume',
   GET_JAM_UPLOADS: 'jam:uploads',
+  /** Main window only; argument: whether push-to-talk is the active input (main polls the key). */
+  SET_PUSH_TO_TALK_ACTIVE: 'voice:push-to-talk-active',
 } as const;
 
 /** Main → renderer pushes (`webContents.send`), one per `on*` method of `ConcordApi`. */
@@ -91,6 +93,10 @@ export const EVENTS = {
   /** A validated `JamEvent` from the presence SSE (or the unavailable snapshot on disconnect). */
   JAM_EVENT: 'jam:event',
   JAM_UPLOAD_STATUS: 'jam:upload-status',
+  /** Main window only: the push-to-talk key went down (`true`) or up (`false`). */
+  PUSH_TO_TALK: 'voice:push-to-talk',
+  /** Main window only: a global mute / deafen shortcut, as a `VoiceShortcutAction`. */
+  VOICE_SHORTCUT: 'voice:shortcut',
 } as const;
 
 /** `additionalArguments` flag that tells the preload which window it runs in. */

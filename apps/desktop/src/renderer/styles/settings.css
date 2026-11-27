@@ -324,3 +324,112 @@
     scroll-margin-top: 16px;
   }
 }
+
+/* "Voz": sliders, the live input meter (sensitivity drawn over it) and the test */
+.voice-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.voice-slider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.voice-slider__range {
+  flex: 1;
+  max-width: 360px;
+}
+
+.voice-slider__value {
+  min-width: 56px;
+  color: var(--text-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.voice-meter {
+  --threshold: 50%;
+  position: relative;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-tertiary);
+  box-shadow: inset 0 0 0 1px var(--border);
+  overflow: hidden;
+}
+
+/* The level: grey below the threshold, green above it; clipped to the live level from JS. */
+.voice-meter__fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to right,
+    var(--text-muted) 0,
+    var(--text-muted) var(--threshold),
+    var(--online) var(--threshold),
+    var(--online) 100%
+  );
+}
+
+.voice-meter--plain .voice-meter__fill {
+  background: var(--online);
+}
+
+.voice-meter__marker {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--threshold);
+  width: 2px;
+  margin-left: -1px;
+  background: var(--text-strong);
+  pointer-events: none;
+}
+
+/* The slider covers the whole bar; only its thumb shows. */
+.voice-meter__range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  cursor: pointer;
+}
+
+.voice-meter__range::-webkit-slider-runnable-track {
+  height: 100%;
+  background: transparent;
+}
+
+.voice-meter__range::-webkit-slider-thumb {
+  width: 10px;
+  height: 28px;
+  border: none;
+  border-radius: 3px;
+  background: var(--text-strong);
+  box-shadow: 0 0 0 1px var(--bg-elevated);
+  appearance: none;
+}
+
+.voice-meter__range:disabled {
+  cursor: default;
+}
+
+.voice-meter__range:disabled::-webkit-slider-thumb {
+  background: var(--text-muted);
+}
+
+.voice-meter__range:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.voice-test {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}

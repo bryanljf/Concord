@@ -16,13 +16,14 @@ import { createJam, jamSessionOwner } from './jam';
 import { log } from './log';
 import { createNotifier } from './notifications';
 import { createPipManager } from './pip';
+import { createPushToTalkPoller, loadKeyStateReader } from './push-to-talk';
 import { createPopoutManager } from './popout';
 import { PresenceClient } from './presence-client';
 import { PresenceController } from './presence-controller';
 import { createProcessAudioBridge } from './process-audio';
 import { createSessionManager } from './session';
 import { createSettingsStore } from './settings';
-import { bindGlobalShortcut } from './shortcuts';
+import { bindGlobalShortcut, bindVoiceShortcuts } from './shortcuts';
 import { createStreamingStore } from './streaming';
 import { createTray } from './tray';
 import { createUpdater } from './updater';
@@ -193,6 +194,23 @@ function bootstrap(): void {
     onQuit: quit,
   });
 
+  // Global push-to-talk: the renderer turns it on while it needs it; the key follows settings.
+  const pushToTalk = createPushToTalkPoller({
+    reader: loadKeyStateReader(process.platform),
+    onChange: (pressed) => window.send(EVENTS.PUSH_TO_TALK, pressed),
+  });
+  pushToTalk.setKey(settings.get().pushToTalkKey?.vk ?? null);
+  settings.onChange((next, previous) => {
+    if (next.pushToTalkKey?.vk !== previous.pushToTalkKey?.vk) {
+      pushToTalk.setKey(next.pushToTalkKey?.vk ?? null);
+    }
+  });
+  // A reloaded (or closed) renderer starts out of voice: stop polling until it asks again.
+  window.browserWindow.webContents.on('did-start-navigation', (details) => {
+    if (details.isMainFrame && !details.isSameDocument) pushToTalk.setActive(false);
+  });
+  window.browserWindow.once('closed', () => pushToTalk.setActive(false));
+
   registerIpc({
     settings,
     session,
@@ -208,10 +226,12 @@ function bootstrap(): void {
     updater,
     processAudio,
     jam,
+    pushToTalk,
   });
   capture.install();
   bindAutostart(settings);
   bindGlobalShortcut(settings, requestStreamToggle);
+  bindVoiceShortcuts(settings, (action) => window.send(EVENTS.VOICE_SHORTCUT, action));
 
   // Downloaded update: tray item plus one Windows notification per version.
   let notifiedVersion: string | null = null;
@@ -239,6 +259,7 @@ function bootstrap(): void {
   });
   app.on('will-quit', () => {
     updater.stop();
+    pushToTalk.dispose();
     controller.stop();
     discord.stop();
     presence.disconnect('no_session');

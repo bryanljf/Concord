@@ -496,3 +496,40 @@ export function LinkIcon(props: IconProps) {
     </Icon>
   );
 }
+
+export function MicIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <rect x="9" y="3" width="6" height="11" rx="3" />
+      <path d="M5 11a7 7 0 0 0 14 0" />
+      <path d="M12 18v3" />
+    </Icon>
+  );
+}
+
+/** The microphone crossed out (muted). */
+export function MicOffIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M9 9v2a3 3 0 0 0 5.1 2.1" />
+      <path d="M15 9.3V6a3 3 0 0 0-5.9-.8" />
+      <path d="M5 11a7 7 0 0 0 11.2 5.6" />
+      <path d="M19 11a7 7 0 0 1-.6 2.8" />
+      <path d="M12 18v3" />
+      <path d="m3 3 18 18" />
+    </Icon>
+  );
+}
+
+/** The headphones crossed out (deafened). */
+export function HeadphonesOffIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M4 15v-3a8 8 0 0 1 12.5-6.6" />
+      <path d="M20 12.5V15" />
+      <path d="M4 15a1 1 0 0 1 1-1h1.5a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-4z" />
+      <path d="M20 15a1 1 0 0 0-1-1h-1.5a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1H19a1 1 0 0 0 1-1v-4z" />
+      <path d="m3 3 18 18" />
+    </Icon>
+  );
+}

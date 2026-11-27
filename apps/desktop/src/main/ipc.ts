@@ -13,6 +13,7 @@ import { parseCaptureSelection, type CaptureService } from './capture';
 import type { JamService } from './jam';
 import { log } from './log';
 import type { PipManager } from './pip';
+import type { PushToTalkPoller } from './push-to-talk';
 import { parsePopoutTarget, type PopoutManager } from './popout';
 import type { PresenceClient } from './presence-client';
 import { ProcessAudioError } from './audio';
@@ -62,6 +63,7 @@ export interface IpcDeps {
   updater: Updater;
   processAudio: ProcessAudioBridge;
   jam: JamService;
+  pushToTalk: PushToTalkPoller;
 }
 
 /** Who is calling: always a registered window (anything else is denied before the handler). */
@@ -94,7 +96,7 @@ type Handler<T> = (context: IpcContext, ...args: unknown[]) => Promise<T> | T;
 export function registerIpc(deps: IpcDeps): () => void {
   const { settings, session, api, presence, windows, mainWindow } = deps;
   const { capture, streaming, popout, pip, windowDrag, updater, processAudio } = deps;
-  const { jam } = deps;
+  const { jam, pushToTalk } = deps;
   const registered: IpcChannel[] = [];
 
   function handle<T>(channel: IpcChannel, handler: Handler<T>): void {
@@ -234,6 +236,12 @@ export function registerIpc(deps: IpcDeps): () => void {
   handle(IPC.PROCESS_AUDIO_STOP, (ctx, captureId) => processAudio.stop(ctx.sender, captureId));
 
   // --- Jam (reads from any window, changes from the main window only) -----------------------
+  // --- Voice ------------------------------------------------------------------------
+  handle(IPC.SET_PUSH_TO_TALK_ACTIVE, (ctx, active) => {
+    requireKind(ctx, 'main');
+    pushToTalk.setActive(expectBoolean(active, 'active'));
+  });
+
   handle(IPC.GET_JAM, () => jam.getState());
   handle(IPC.GET_JAM_UPLOADS, () => jam.getUploads());
   handle(IPC.GET_JAM_RECENT, () => jam.recent());

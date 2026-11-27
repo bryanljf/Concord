@@ -29,15 +29,20 @@ export interface RoomToken {
 }
 
 /**
- * The regular participant: publishes screen-share video/audio and a webcam, and sets its own
- * attributes (the lives it watches, so the others can list their viewers). It never publishes a
- * microphone: voice stays on Discord, and only the jam bot publishes under the Microphone source.
+ * The regular participant: publishes screen-share video/audio, a webcam and its voice (Microphone
+ * source, track `VOICE_TRACK_NAME`), and sets its own attributes (the lives it watches, so the
+ * others can list their viewers; whether it is deafened).
  */
 const MAIN_GRANT: Omit<VideoGrant, 'room'> = {
   roomJoin: true,
   canSubscribe: true,
   canPublish: true,
-  canPublishSources: [TrackSource.SCREEN_SHARE, TrackSource.SCREEN_SHARE_AUDIO, TrackSource.CAMERA],
+  canPublishSources: [
+    TrackSource.SCREEN_SHARE,
+    TrackSource.SCREEN_SHARE_AUDIO,
+    TrackSource.CAMERA,
+    TrackSource.MICROPHONE,
+  ],
   canPublishData: true,
   canUpdateOwnMetadata: true,
 };
@@ -55,14 +60,14 @@ const POPOUT_GRANT: Omit<VideoGrant, 'room'> = {
 };
 
 /**
- * The web client: a visible person like `main`, but a browser only ever publishes its camera
- * (never a screen); it still sets its own attributes (the lives it watches).
+ * The web client: a visible person like `main`, but a browser only ever publishes its camera and
+ * its voice (never a screen); it still sets its own attributes (the lives it watches).
  */
 const WEB_GRANT: Omit<VideoGrant, 'room'> = {
   roomJoin: true,
   canSubscribe: true,
   canPublish: true,
-  canPublishSources: [TrackSource.CAMERA],
+  canPublishSources: [TrackSource.CAMERA, TrackSource.MICROPHONE],
   canPublishData: true,
   canUpdateOwnMetadata: true,
 };
@@ -76,8 +81,8 @@ const GRANTS: Record<TokenPurpose, Omit<VideoGrant, 'room'>> = {
 
 /**
  * Issues a join token for `room`. `main` (default) joins as `user.id` with screen-share and
- * camera publish grants; `popout` / `pip` join as the auxiliary identity `<id>~<purpose>`,
- * hidden and subscribe-only; `web` joins as `<id>~web`, visible, publishing a camera at most.
+ * camera and voice publish grants; `popout` / `pip` join as the auxiliary identity `<id>~<purpose>`,
+ * hidden and subscribe-only; `web` joins as `<id>~web`, visible, publishing a camera and voice.
  * `name` is the display name LiveKit shows (the resolved profile name; defaults to users.json).
  */
 export async function createRoomToken(

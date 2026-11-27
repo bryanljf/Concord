@@ -21,6 +21,8 @@ export const DESKTOP_CAPABILITIES: ClientCapabilities = {
   jamDownload: true,
   serverChoice: true,
   keyLogin: true,
+  voice: true,
+  globalPushToTalk: true,
 };
 
 /** The web client's capabilities (what the browser can do on its own). */
@@ -37,6 +39,8 @@ export const WEB_CAPABILITIES: ClientCapabilities = {
   jamDownload: false,
   serverChoice: false,
   keyLogin: false,
+  voice: true,
+  globalPushToTalk: false,
 };
 
 function bridge(): ConcordApi | undefined {

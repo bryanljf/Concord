@@ -236,3 +236,31 @@
 .room-status.room-status--compact [data-tooltip]:focus-visible::after {
   transform: translate(0, -50%);
 }
+
+/* Microphone problem (permission, no device…): the message replaces the room name. */
+.room-status__room--error {
+  color: var(--danger);
+}
+
+.room-status__retry--text {
+  flex: none;
+  padding: 4px 8px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--bg-active);
+  color: var(--text-strong);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--transition);
+}
+
+.room-status__retry--text:hover {
+  background: var(--bg-selected);
+}
+
+.room-status__retry--text:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}

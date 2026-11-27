@@ -29,6 +29,7 @@ import type {
   Settings,
   StreamingState,
   UpdateStatus,
+  VoiceShortcutAction,
 } from './api';
 import {
   EVENTS,
@@ -98,6 +99,9 @@ const api: ConcordApi = {
     jamDownload: process.platform === 'win32',
     serverChoice: true,
     keyLogin: true,
+    voice: true,
+    // GetAsyncKeyState (koffi) exists on Windows only.
+    globalPushToTalk: process.platform === 'win32',
   },
   joinPurpose: 'main',
 
@@ -190,6 +194,10 @@ const api: ConcordApi = {
   resumeJam: (room) => invoke<void>(IPC.RESUME_JAM, room),
   getJamUploads: () => invoke<JamUploadStatus[]>(IPC.GET_JAM_UPLOADS),
   onJamUploadStatus: (listener) => subscribe<JamUploadStatus>(EVENTS.JAM_UPLOAD_STATUS, listener),
+
+  setPushToTalkActive: (active) => invoke<void>(IPC.SET_PUSH_TO_TALK_ACTIVE, active),
+  onPushToTalk: (listener) => subscribe<boolean>(EVENTS.PUSH_TO_TALK, listener),
+  onVoiceShortcut: (listener) => subscribe<VoiceShortcutAction>(EVENTS.VOICE_SHORTCUT, listener),
 };
 
 /** Main passes `--concord-window=<kind>` through `webPreferences.additionalArguments`. */

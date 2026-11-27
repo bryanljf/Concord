@@ -47,7 +47,7 @@ export function AudioSection({ settings, popout = true, onUpdate }: AudioSection
     <SettingsSection id="audio" title="Áudio">
       <div className="field">
         <label className="field__label" htmlFor="settings-audio-output">
-          Saída de áudio das transmissões
+          Saída de áudio (voz e transmissões)
         </label>
         <select
           id="settings-audio-output"
@@ -64,8 +64,8 @@ export function AudioSection({ settings, popout = true, onUpdate }: AudioSection
           ))}
         </select>
         <p className="field__hint">
-          Independente do Discord: dá para mandar o som das transmissões para outro fone ou caixa. A
-          troca vale na hora{popout ? ', inclusive na janela separada' : ''}.
+          Independente do Discord: dá para mandar a voz da sala e o som das transmissões para outro
+          fone ou caixa. A troca vale na hora{popout ? ', inclusive na janela separada' : ''}.
         </p>
       </div>
     </SettingsSection>

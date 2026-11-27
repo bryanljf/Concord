@@ -42,6 +42,8 @@ export const WEB_CAPABILITIES: ClientCapabilities = {
   jamDownload: false,
   serverChoice: false,
   keyLogin: false,
+  voice: true,
+  globalPushToTalk: false,
 };
 
 export const WEB_UPDATE_REASON = 'A versão web atualiza sozinha a cada publicação.';
@@ -197,5 +199,9 @@ export function createWebApi(env: WebEnv = browserEnv()): ConcordApi {
     resumeJam: (room) => jam.resume(room),
     getJamUploads: async () => [],
     onJamUploadStatus: noSubscription,
+    // Push-to-talk and the voice shortcuts are the renderer's own on the web (keydown/keyup).
+    setPushToTalkActive: async () => undefined,
+    onPushToTalk: noSubscription,
+    onVoiceShortcut: noSubscription,
   };
 }

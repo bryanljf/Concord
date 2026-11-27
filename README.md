@@ -1,16 +1,16 @@
 # Concord
 
-Compartilhamento de tela para um grupo fechado de amigos, feito para conviver com o Discord: a voz
-e o chat continuam lá; o Concord transmite a tela (com o som do jogo) por um servidor
-[LiveKit](https://livekit.io) próprio, sem VPN.
+Compartilhamento de tela e voz para um grupo fechado de amigos, feito para conviver com o
+Discord: o chat continua lá; o Concord transmite a tela (com o som do jogo) e a voz por um
+servidor [LiveKit](https://livekit.io) próprio, sem VPN.
 
 - **App desktop** (Windows 10/11, Electron): fica na bandeja e abre uma janela com visual
   inspirado no Discord para assistir ou transmitir.
 - **Servidor** (`concord-api` + `livekit-server` + `jam-bot` + Caddy): roda numa VM **Oracle
   Cloud Always Free**, atrás de um domínio com HTTPS (DuckDNS + Let's Encrypt).
 - **Versão web** (celular ou qualquer navegador, no mesmo endereço do servidor, sem instalar):
-  entrar com o Discord, ver as salas, assistir às lives e câmeras, ligar a câmera do celular e
-  usar a Jam. Não transmite a tela.
+  entrar com o Discord, ver as salas, assistir às lives e câmeras, ligar a câmera do celular,
+  falar na voz e usar a Jam. Não transmite a tela.
 
 Como instalar e usar (guia para os amigos): [docs/INSTALAR.md](docs/INSTALAR.md). Último
 instalador: [releases/latest](https://github.com/bryanljf/Concord/releases/latest).
@@ -24,6 +24,18 @@ instalador: [releases/latest](https://github.com/bryanljf/Concord/releases/lates
   ícones (o logo do Concord no topo): ponto verde se há gente (quem está aparece ao passar o
   mouse), ponto vermelho piscando se há live. Enquanto uma Jam toca, a sala mostra um fone com
   barrinhas animadas (na linha da sala e no ícone recolhido).
+- **Voz** como num canal de voz do Discord: estar numa sala é estar na voz dela (desktop e web).
+  Mutar e ensurdecer (botões ao lado da engrenagem, guardados entre sessões), anel verde em quem
+  fala, volume de 0 a 200 % e "Silenciar para mim" por pessoa (botão direito ou toque longo).
+  Configurações → Voz: microfone, volume de entrada, **detecção de voz** com sensibilidade
+  automática ou manual sobre um medidor, ou **pressione para falar** (tecla ou botão 3/4/5 do
+  mouse, global no Windows via `GetAsyncKeyState`; na web só com a janela em foco), atraso ao
+  soltar, cancelamento de eco, ganho automático, teste de microfone e atalhos globais de mutar e
+  ensurdecer. **Supressão de ruído** no próprio app (AudioWorklet + WASM de
+  `@sapphi-red/web-noise-suppressor`, sem baixar nada): RNNoise (padrão, banda cheia) ou GTCRN
+  (rede neural mais forte, voz limitada a ~8 kHz), além do filtro do navegador ou nenhum. Opus
+  com DTX e RED, teto de 64 kbps; a voz toca por elementos `<audio>` para o cancelamento de eco do
+  Chromium funcionar (acima de 100 % o excedente passa por Web Audio).
 - **Transmitir** uma janela ou uma tela inteira na resolução (480p, 720p, 1080p ou 1440p) e nos
   quadros por segundo (15, 30 ou 60) que a pessoa escolher, H.264 com simulcast (teto de 0,8 a
   9,5 Mbps conforme a combinação); em todas, quando falta CPU a resolução cai antes da taxa de

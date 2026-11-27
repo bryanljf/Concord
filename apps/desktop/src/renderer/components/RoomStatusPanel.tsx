@@ -1,7 +1,8 @@
 import { roomLabel, type RoomId } from '@concord/shared';
 import type { RoomConnectionState } from '../hooks/useRoom';
 import type { ServerPing } from '../hooks/useServerPing';
-import { LeaveRoomIcon } from './icons';
+import type { UseVoice } from '../hooks/useVoice';
+import { LeaveRoomIcon, RefreshIcon } from './icons';
 import { PingIndicator } from './PingIndicator';
 import '../styles/room-status-panel.css';
 
@@ -14,12 +15,16 @@ interface RoomStatusPanelProps {
   ping: ServerPing;
   /** Collapsed sidebar: ping bars over the leave button, the status only for screen readers. */
   compact?: boolean;
+  /** The local microphone's state: "Voz conectada", or the error with "Tentar de novo". */
+  voice?: Pick<UseVoice, 'status' | 'error' | 'retry'>;
   onLeave(): void;
 }
 
 type Tone = 'online' | 'pending' | 'error';
 
 const FAILED: { label: string; tone: Tone } = { label: 'Sem conexão com a sala', tone: 'error' };
+
+const VOICE_ON: { label: string; tone: Tone } = { label: 'Voz conectada', tone: 'online' };
 
 const STATUS: Record<RoomConnectionState, { label: string; tone: Tone }> = {
   connected: { label: 'Conectado à sala', tone: 'online' },
@@ -38,10 +43,14 @@ export function RoomStatusPanel({
   connectionState,
   failed,
   ping,
+  voice,
   onLeave,
   compact = false,
 }: RoomStatusPanelProps) {
-  const status = failed ? FAILED : STATUS[connectionState];
+  const base = failed ? FAILED : STATUS[connectionState];
+  const voiceError = !failed && connectionState === 'connected' && voice?.status === 'error';
+  const status =
+    !failed && connectionState === 'connected' && voice?.status === 'on' ? VOICE_ON : base;
   const label = roomLabel(room);
   return (
     <section
@@ -53,10 +62,29 @@ export function RoomStatusPanel({
         <span className={`room-status__state room-status__state--${status.tone}`}>
           {status.label}
         </span>
-        <span className="room-status__room" title={label}>
-          {label}
-        </span>
+        {voiceError && voice?.error ? (
+          <span className="room-status__room room-status__room--error" title={voice.error}>
+            {voice.error}
+          </span>
+        ) : (
+          <span className="room-status__room" title={label}>
+            {label}
+          </span>
+        )}
       </div>
+      {voiceError && voice && (
+        <button
+          type="button"
+          className={
+            compact ? 'icon-btn room-status__retry' : 'room-status__retry room-status__retry--text'
+          }
+          aria-label="Tentar de novo"
+          data-tooltip="Tentar de novo"
+          onClick={voice.retry}
+        >
+          {compact ? <RefreshIcon size={18} /> : 'Tentar de novo'}
+        </button>
+      )}
       <button
         type="button"
         className="icon-btn room-status__leave"

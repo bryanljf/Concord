@@ -12,6 +12,7 @@ import { NotificationsSection } from './NotificationsSection';
 import { ShortcutSection } from './ShortcutSection';
 import { StartupSection } from './StartupSection';
 import { StreamingSection } from './StreamingSection';
+import { VoiceSection } from './VoiceSection';
 import '../../styles/settings.css';
 
 const SECTIONS = [
@@ -21,6 +22,7 @@ const SECTIONS = [
   { id: 'transmissao', label: 'Transmissão' },
   { id: 'notificacoes', label: 'Sons' },
   { id: 'audio', label: 'Áudio' },
+  { id: 'voz', label: 'Voz' },
   { id: 'camera', label: 'Câmera' },
   { id: 'sobre', label: 'Sobre' },
 ] as const;
@@ -41,6 +43,8 @@ function sectionShown(id: SettingsSectionId, can: ClientCapabilities, audioOutpu
       return can.screenShare;
     case 'audio':
       return audioOutput;
+    case 'voz':
+      return can.voice;
     case 'camera':
       return can.camera;
     default:
@@ -151,6 +155,9 @@ export function SettingsView({
         />
         {shown('audio') && (
           <AudioSection settings={settings} popout={can.popout} onUpdate={onUpdate} />
+        )}
+        {shown('voz') && (
+          <VoiceSection settings={settings} platform={platform} onUpdate={onUpdate} />
         )}
         {shown('camera') && <CameraSection settings={settings} pip={can.pip} onUpdate={onUpdate} />}
         <AboutSection version={version} platform={platform} updates={can.updates} />

@@ -69,9 +69,74 @@ export interface Settings {
    * H.264 encoder when there is one, else the CPU anyway). Applies to the next publish.
    */
   videoEncoder: VideoEncoderPreference;
+
+  // --- Voice (being in a room is being in its voice channel, as on Discord) -------------
+  /** `MediaDeviceInfo.deviceId` of the microphone, or null for the system default. */
+  voiceInputDeviceId: string | null;
+  /** Microphone volume, 0–200 % (`VOICE_INPUT_VOLUME_*`), 100 by default. */
+  voiceInputVolume: number;
+  /** Transmit on voice activity (default) or only while the push-to-talk key is held. */
+  voiceInputMode: VoiceInputMode;
+  /**
+   * Voice activity threshold in dBFS (`VOICE_SENSITIVITY_*_DB`, -100…0); null = automatic
+   * (default), the gate follows the noise floor.
+   */
+  voiceSensitivityDb: number | null;
+  /** Push-to-talk key; null = not chosen yet (push-to-talk then never transmits). */
+  pushToTalkKey: PushToTalkKey | null;
+  /** How long the voice stays open after the key is released (`PTT_RELEASE_DELAY_*`), 200 ms. */
+  pushToTalkReleaseDelayMs: number;
+  /** Noise suppression applied to the microphone (default `rnnoise`). */
+  noiseSuppression: NoiseSuppressionMode;
+  /** WebRTC echo cancellation (getUserMedia constraint), on by default. */
+  echoCancellation: boolean;
+  /** WebRTC automatic gain control (getUserMedia constraint), on by default. */
+  autoGainControl: boolean;
+  /** Microphone muted; kept across sessions like Discord. */
+  voiceMuted: boolean;
+  /** Deafened (hears nobody and is muted); kept across sessions like Discord. */
+  voiceDeafened: boolean;
+  /**
+   * Volume chosen for each person (key: user id, never an identity), 0–200 %; people missing use
+   * 100 %. At most `VOICE_REMEMBERED_USERS_MAX` entries.
+   */
+  voiceVolumes: Record<string, number>;
+  /** People muted for you only (user ids), at most `VOICE_REMEMBERED_USERS_MAX`. */
+  voiceMutedUsers: string[];
+  /** Global accelerator that toggles the microphone ('' = none, the default). */
+  muteShortcut: string;
+  /** Global accelerator that toggles deafen ('' = none, the default). */
+  deafenShortcut: string;
+  /** Chimes for your own mute / unmute / deafen / undeafen. */
+  voiceSounds: boolean;
 }
 
 export type PipLayout = 'vertical' | 'horizontal';
+
+export type VoiceInputMode = 'voice_activity' | 'push_to_talk';
+
+/**
+ * `off`: no suppression at all; `standard`: the browser's own WebRTC suppression; `rnnoise`:
+ * RNNoise (WASM AudioWorklet, 48 kHz); `gtcrn`: GTCRN neural model (WASM AudioWorklet), the
+ * strongest. The WASM modes turn the browser's suppression off.
+ */
+export type NoiseSuppressionMode = 'off' | 'standard' | 'rnnoise' | 'gtcrn';
+
+/** One key or mouse button held to talk. */
+export interface PushToTalkKey {
+  /** Windows virtual-key code main polls with `GetAsyncKeyState` (1–254; mouse 4 = 0x05). */
+  vk: number;
+  /**
+   * `KeyboardEvent.code` ("KeyV", "Backquote", "ControlLeft") or "Mouse3" / "Mouse4" / "Mouse5"
+   * (middle, back, forward): what the renderer matches itself while focused (the web client).
+   */
+  code: string;
+  /** pt-BR label shown in settings ("V", "Ctrl esquerdo", "Mouse 4"). */
+  label: string;
+}
+
+/** What a global voice shortcut asks for. */
+export type VoiceShortcutAction = 'toggle_mute' | 'toggle_deafen';
 
 export interface Session {
   serverUrl: string;
@@ -250,6 +315,13 @@ export interface ClientCapabilities {
   serverChoice: boolean;
   /** Login with an access key besides Discord. */
   keyLogin: boolean;
+  /** Voice chat in rooms (microphone, mute, deafen, per-person volume). Both clients. */
+  voice: boolean;
+  /**
+   * Push-to-talk works while the app is in the background (main polls the key). Without it the
+   * renderer only sees the key while its window is focused (the web client).
+   */
+  globalPushToTalk: boolean;
 }
 
 export interface ConcordApi {
@@ -450,6 +522,20 @@ export interface ConcordApi {
   /** Latest status of each song this app is sending (or sent in the last minutes). */
   getJamUploads(): Promise<JamUploadStatus[]>;
   onJamUploadStatus(listener: (status: JamUploadStatus) => void): () => void;
+
+  // --- Voice ------------------------------------------------------------------------
+  /**
+   * The renderer reports whether it is in a voice channel with push-to-talk as its input mode;
+   * main polls `Settings.pushToTalkKey` (~50 Hz) only while this is true. The web client ignores it.
+   */
+  setPushToTalkActive(active: boolean): Promise<void>;
+  /**
+   * Push-to-talk key pressed / released, anywhere in Windows (only while active, and only on a
+   * change). Never fires on the web: the renderer listens to keydown/keyup and mouse buttons itself.
+   */
+  onPushToTalk(listener: (pressed: boolean) => void): () => void;
+  /** `Settings.muteShortcut` / `deafenShortcut` pressed (global). Never fires on the web. */
+  onVoiceShortcut(listener: (action: VoiceShortcutAction) => void): () => void;
 }
 
 declare global {

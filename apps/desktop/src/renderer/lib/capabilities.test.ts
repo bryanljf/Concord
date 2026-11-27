@@ -62,7 +62,7 @@ describe('capability tables', () => {
     const enabled = Object.entries(WEB_CAPABILITIES)
       .filter(([, value]) => value)
       .map(([name]) => name);
-    expect(enabled).toEqual(['camera', 'nativeVideoPip']);
+    expect(enabled).toEqual(['camera', 'nativeVideoPip', 'voice']);
   });
 
   it('give the desktop everything but the native picture-in-picture', () => {

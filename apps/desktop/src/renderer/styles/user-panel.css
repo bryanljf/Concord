@@ -105,3 +105,9 @@
   flex: none;
   margin-left: 0;
 }
+
+/* Mic / headphones: red and slashed while muted or deafened, like Discord. */
+.user-panel__voice--off,
+.user-panel__voice--off:hover:not(:disabled) {
+  color: var(--danger);
+}

@@ -1,7 +1,7 @@
 import { roomLabel, type JamState, type PresenceParticipant, type RoomId } from '@concord/shared';
 import { pluralize } from '../lib/format';
 import { jamIndicatorLabel, jamPlaying } from '../lib/jam';
-import { ParticipantRow } from './ParticipantRow';
+import { ParticipantRow, type RowVoice } from './ParticipantRow';
 import { MusicButton } from './music/MusicButton';
 import { SpeakerIcon } from './icons';
 
@@ -19,6 +19,9 @@ interface RoomItemProps {
   musicOpen: boolean;
   onToggleMusic(): void;
   now: number;
+  /** Voice of the current room (undefined for the others). */
+  voice?: RowVoice;
+  selfId?: string;
   onJoin(room: RoomId): void;
   onWatch(room: RoomId, participantId: string): void;
 }
@@ -33,6 +36,8 @@ export function RoomItem({
   musicOpen,
   onToggleMusic,
   now,
+  voice,
+  selfId,
   onJoin,
   onWatch,
 }: RoomItemProps) {
@@ -81,6 +86,8 @@ export function RoomItem({
               participant={participant}
               watching={watchedIds.includes(participant.id)}
               now={now}
+              voice={voice}
+              selfId={selfId}
               onWatch={onWatch}
             />
           ))}

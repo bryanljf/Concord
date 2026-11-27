@@ -10,6 +10,7 @@ import { participantsOf } from '../lib/presence';
 import { ChevronsLeftIcon, ChevronsRightIcon, UpdateArrowIcon, WarningIcon } from './icons';
 import { RoomIcon } from './RoomIcon';
 import { RoomItem } from './RoomItem';
+import type { RowVoice } from './ParticipantRow';
 import '../styles/sidebar.css';
 
 interface SidebarBrandProps {
@@ -108,6 +109,10 @@ interface SidebarProps {
   musicOpen: boolean;
   /** Just a column of room icons (`Settings.sidebarCollapsed`). */
   collapsed: boolean;
+  /** Voice of the current room: who speaks, who is muted, the per-user volume menu. */
+  voice?: RowVoice;
+  /** Your LiveKit identity (your own row has no per-user menu). */
+  selfId?: string;
   onToggleMusic(): void;
   onJoin(room: RoomId): void;
   onWatch(room: RoomId, participantId: string): void;
@@ -136,6 +141,8 @@ export function Sidebar({
   musicListening,
   musicOpen,
   collapsed: collapsedSetting,
+  voice,
+  selfId,
   onToggleMusic,
   onJoin,
   onWatch,
@@ -194,6 +201,8 @@ export function Sidebar({
               musicOpen={musicOpen}
               onToggleMusic={onToggleMusic}
               now={now}
+              voice={room === currentRoom ? voice : undefined}
+              selfId={selfId}
               onJoin={onJoin}
               onWatch={onWatch}
             />
