@@ -1,0 +1,21 @@
+/* DJ panel ("Mesa de DJ"): neon night-club look, scoped under .dj* */
+.dj { display: flex; flex-direction: column; gap: 10px; min-width: 300px; font-family: var(--font-ui, 'PixelUI', monospace); }
+.dj__now { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; padding: 10px; background: linear-gradient(#1b1230, #120c20); border: 2px solid var(--ink, #120c14); box-shadow: inset 0 0 0 2px #47208a, 0 0 12px rgba(255, 111, 185, .25); }
+.dj__title { font-family: var(--font-title, var(--font-ui)); font-size: 20px; color: #ff6fb9; text-shadow: 2px 2px 0 #120c14, 0 0 8px rgba(255, 111, 185, .6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dj__title.is-idle { color: #8a7ba8; text-shadow: 2px 2px 0 #120c14; }
+.dj__sub { font-size: 12px; color: #62e3ff; }
+.dj__eq { width: 112px; height: 40px; image-rendering: pixelated; grid-row: 1 / span 2; grid-column: 2; background: #0b0816; border: 2px solid #120c14; }
+.dj__bar { grid-column: 1 / span 2; display: flex; align-items: center; gap: 8px; font-size: 11px; color: #b6a58f; }
+.dj__track { flex: 1; height: 8px; background: #0b0816; border: 2px solid #120c14; position: relative; }
+.dj__fill { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, #62e3ff, #ff6fb9); }
+.dj__ctl { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.dj__ctl label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-dim, #b6a58f); }
+.dj__ctl input[type=range] { width: 120px; }
+.dj__h { font-family: var(--font-title, var(--font-ui)); font-size: 15px; color: var(--accent, #f2c14e); margin: 2px 0 0; }
+.dj__list { display: flex; flex-direction: column; gap: 4px; max-height: 170px; overflow: auto; padding-right: 2px; }
+.dj__row { display: flex; align-items: center; gap: 8px; padding: 5px 8px; background: var(--wood-2, #3b2a30); border: 2px solid var(--ink, #120c14); }
+.dj__row.is-playing { box-shadow: inset 0 0 0 2px #ff6fb9; background: #3a1d44; }
+.dj__row .dj__n { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dj__chip { font-size: 11px; color: #120c14; background: #62e3ff; padding: 1px 6px; flex: none; }
+.dj__bpm { font-size: 11px; color: var(--text-dim, #b6a58f); flex: none; width: 52px; text-align: right; }
+.dj__empty { padding: 6px 8px; color: var(--text-dim, #b6a58f); font-size: 12px; }

@@ -1,0 +1,11 @@
+import { createBuffer, blit } from '../gfx/draw.js';
+import { writePng, crop } from './png.mjs';
+import { render } from './preview-tops.mjs';
+import { ITEMS as T } from '../character/layers/tops.js';
+import { ITEMS as H } from '../character/layers/hoodies.js';
+const OUT = 'C:/Users/Bryan/AppData/Local/Temp/claude/e--Concord/e2dc4616-a71b-4550-ba09-44a7c55c94c7/scratchpad/sim';
+const ids = process.argv.slice(2);
+const items = [...T, ...H].filter((i) => ids.includes(i.id));
+const out = createBuffer(items.length * 3 * 22, 14);
+items.forEach((it, n) => ['down', 'up', 'right'].forEach((d, k) => blit(out, crop(render(it, d, 'idle', 0), 1, 16, 22, 14), (n * 3 + k) * 22, 0)));
+writePng(`${OUT}/close.png`, out, 12, [58, 66, 78]);
